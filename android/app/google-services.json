@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "32837366828",
+    "project_id": "arham-s-projrct",
+    "storage_bucket": "arham-s-projrct.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:32837366828:android:ed59e340f21f6b623e4d89",
+        "android_client_info": {
+          "package_name": "com.android.application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFdokY-ZW7jjY3RdhT0WEoSn6m5vc3IfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:32837366828:android:599d367ecdaa08e23e4d89",
+        "android_client_info": {
+          "package_name": "com.example.inspire_me"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFdokY-ZW7jjY3RdhT0WEoSn6m5vc3IfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
