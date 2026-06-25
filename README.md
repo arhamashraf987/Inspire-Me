@@ -104,6 +104,10 @@ Hero animation for navigation
 More sound effect options
 
 Quote categories
+<img width="576" height="1280" alt="Home screen" src="https://github.com/user-attachments/assets/491b2f27-7c71-48d4-98ce-90626b612016" />
+<img width="576" height="1280" alt="favorites list" src="https://github.com/user-attachments/assets/24b5f0fe-65ef-4661-b9fa-d94806e5721b" />
+<img width="576" height="1280" alt="Dark Mode" src="https://github.com/user-attachments/assets/b1c87a3d-bbf0-4346-ae32-f724c77abe3e" />
+
 
  Created By
 Arham Ashraf
