@@ -6,10 +6,11 @@ import 'package:inspire_me/providers/theme_provider.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
 import 'package:inspire_me/services/favorites_service.dart';
-import 'package:inspire_me/screens/favorites_screen.dart';
+import 'package:inspire_me/screens/Favorite_Screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:share_plus/share_plus.dart';
+import 'package:inspire_me/services/firestore_service.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -18,15 +19,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final firestoreService _firestoreservice = firestoreService();
   final favoriteService _favoritedata = favoriteService();
-  void setfav() async {
-    List<String> favorites = await _favoritedata.getfav();
-    if(_currentQuote!.isfavorite) {
-      favorites.add(_currentQuote!.text);
-    } else {
-      favorites.remove(_currentQuote!.text);
+  List<Quote> _allQuotes = [];
+  bool _isLoading = true;
+  Future<void> _loadQuotefromfirestore () async{
+    setState(()=>_isLoading=true);
+    _allQuotes = await _firestoreservice.allquotes();
+    if(_allQuotes.isEmpty) {
+      _allQuotes = allQuotes;
+      uploadallquotes();
     }
-    await _favoritedata.setfav(favorites);
+    setState(()=> _isLoading=false);
+    _getrandomQuote();
+  }
+  Future<void> uploadallquotes ()async {
+    for(var quote in allQuotes){
+      await _firestoreservice.addquote(quote.text, quote.author);
+    }
+  }
+  void SignOut() async {
+    await FirebaseAuth.instance.signOut();
+  }
+  void setfav() async {
+    if(_currentQuote==null) {
+      return;
+    }
+    try {
+      if(_currentQuote!.isfavorite) {
+        await _firestoreservice.addtoFavorites(_currentQuote!.text, _currentQuote!.author);
+      } else {
+        await _firestoreservice.removeFavorites(_currentQuote!.text);
+      }
+    } catch(e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+    }
   }
 
 
@@ -39,7 +66,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     audioPlayer = AudioPlayer();
     playsound();
-    _getrandomQuote();
+    _allQuotes = allQuotes;
+    try {
+      _loadQuotefromfirestore();
+    } catch(e) {
+      print("data not loaded");
+    }
   }
 
   @override
@@ -47,6 +79,15 @@ class _HomeScreenState extends State<HomeScreen> {
     audioPlayer.dispose();
     super.dispose();
   }
+  void upload() async {
+    try{
+    for (var quote in allQuotes){
+      await _firestoreservice.addquote(quote.text, quote.author);
+    }
+  } catch(e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Quotes not uploaded, check internet")));
+    }
+}
 
   void playsound() async {
     try {
@@ -59,8 +100,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _getrandomQuote() {
     setState(() {
-      _currentQuote = allQuotes[_random.nextInt(allQuotes.length)];
+      if(_allQuotes.isNotEmpty) {
+        _currentQuote = _allQuotes[_random.nextInt(_allQuotes.length)];
+      }
     });
+
+  }
+  void _sharequote() {
+    if(_currentQuote!=null) {
+      Share.share('"${_currentQuote!.text}"-${_currentQuote!.author}',
+      subject: "Inspirational Quote");
+    }
   }
 
   @override
@@ -70,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final isDark = themeProvider.isDarkMode;
 
         return Scaffold(
-          body: Container(
+          body:_isLoading? Center(child: CircularProgressIndicator(),) : Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topRight,
@@ -87,20 +137,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Container(
                         margin: EdgeInsets.only(left: 10),
-                        child: ElevatedButton(onPressed: () async {
-                          List<String> favorites = await _favoritedata.getfav();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => FavoritesScreen(favorites: favorites),
-                            ),
-                          );
-                        },
-                            child:Text("Favorites")
+                        child: Hero(
+                          tag: "favorite_icon",
+                          child: ElevatedButton(onPressed: () async {
+                            List<String> favorites = await _favoritedata.getfav();
+                            Navigator.pushReplacementNamed(context, "/FavoritesScreen");
+                          },
+                              child:Text("Favorites")
+                          ),
                         ),
-                      ),
+                      ), Container(
+                          margin: EdgeInsets.only(left: 40),
+                          child: ElevatedButton(onPressed: SignOut, child: Text("Logout"))),
                       Container(
-                        margin: EdgeInsets.only(left: 175),
+                        margin: EdgeInsets.only(left: 40),
                         child: IconButton(
                           onPressed: () {
                             themeProvider.toggleTheme();
@@ -120,15 +170,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Container(
                   margin: EdgeInsets.only(top: 200),
-                  child: Column(
-                  children: [
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                  children: [IconButton(onPressed: _sharequote,
+                      icon: Icon(Icons.share), color: Colors.white,),
                     IconButton(onPressed: () {
-                      setState(() {
-                        _currentQuote!.isfavorite = !_currentQuote!.isfavorite;
-                      });
+                      if(_currentQuote!=null) {
+                        setState(() {
+                          _currentQuote!.isfavorite =
+                          !_currentQuote!.isfavorite;
+                        });
+                      }
                       setfav();
-                    },
-                    icon: Icon( _currentQuote!.isfavorite == true?
+                    }, 
+        icon: Icon( _currentQuote!.isfavorite == true?
                         Icons.favorite: Icons.favorite_border),
                     color: Colors.red,)
                   ],
