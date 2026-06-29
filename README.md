@@ -136,3 +136,13 @@ Flutter Developer | BSIT Final Year Student
 # 📄 License
 
 This project was developed as part of a Flutter Internship Assessment Task.
+Sign Up:
+<img width="576" height="1280" alt="Sign Up" src="https://github.com/user-attachments/assets/ac7f29db-77be-4a62-bff0-852f7ab8092b" />
+Sign In:
+<img width="576" height="1280" alt="Sign In" src="https://github.com/user-attachments/assets/c88e3852-9b6d-430d-b1a4-b5949c23dae1" />
+Home Screen:
+<img width="576" height="1280" alt="Home Screen" src="https://github.com/user-attachments/assets/ee469a53-dfc6-4c05-af63-2f80e0dc913b" />
+Dark Mode:
+<img width="576" height="1280" alt="Dark Mode" src="https://github.com/user-attachments/assets/a44c3dc4-f4e1-4baa-a912-16f8d915bb8d" />
+Favorites Screen:
+<img width="576" height="1280" alt="Favorites screen" src="https://github.com/user-attachments/assets/31ffec01-c190-494c-b923-0b6194b33a4f" />
